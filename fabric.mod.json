@@ -1,0 +1,4 @@
+{"schemaVersion":1,"id":"pvp-analysis-recorder","version":"1.0.2+${mc}","name":"PvP Analysis Recorder",
+"description":"Saves JSON and MP4 of PvP losses.","environment":"client",
+"entrypoints":{"client":["local.pvpanalysis.Recorder"]},
+"depends":{"fabricloader":">=0.19.0","minecraft":"${mc}","java":">=${java}","fabric-api":"*"}}

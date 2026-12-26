@@ -1,0 +1,25 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+}
+def old = mc == '1.21.11'
+def javaVersion = old ? 21 : 25
+apply plugin: old ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+version = "1.0.2+${mc}"
+base { archivesName = 'pvp-analysis-recorder' }
+sourceSets.main.java.srcDir "versions/${mc}/java"
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mc}"
+    def mod = old ? 'modImplementation' : 'implementation'
+    if (old) mappings loom.officialMojangMappings()
+    add(mod, "net.fabricmc:fabric-loader:${loader_version}")
+    add(mod, "net.fabricmc.fabric-api:fabric-api:${project.property('api_' + mc)}")
+}
+processResources {
+    inputs.property 'mc', mc
+    filesMatching('fabric.mod.json') { expand mc: mc, java: javaVersion }
+}
+tasks.withType(JavaCompile).configureEach { options.release = javaVersion }
+java { toolchain { languageVersion = JavaLanguageVersion.of(javaVersion) } }
