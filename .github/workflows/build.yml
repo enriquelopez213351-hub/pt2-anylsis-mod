@@ -1,0 +1,18 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: { mc: ['1.21.11', '26.1.2', '26.2'] }
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q "$(ls *.zip | head -n1)" -d mod
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "${{ matrix.mc == '1.21.11' && '21' || '25' }}" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.4.1' }
+      - run: gradle build -p mod -Pmc=${{ matrix.mc }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "mod-${{ matrix.mc }}", path: mod/build/libs/*.jar }
